@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบไฟฟ้าเคมี</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700;800&family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --surface3: #1f2d45;
+    --accent: #00d4ff;
+    --accent2: #7c3aed;
+    --accent3: #10b981;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --border: #1e3a5f;
+    --glow: 0 0 20px rgba(0,212,255,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(0,212,255,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(124,58,237,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 50px 20px 30px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15));
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-family: 'Prompt', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    position: relative;
+    display: block;
+    perspective: 800px;
+  }
+
+  h1 .title-3d {
+    position: relative;
+    display: inline-block;
+    letter-spacing: 3px;
+
+    /* สีรุ้งไล่ระดับ เคลื่อนที่ */
+    background: linear-gradient(
+      90deg,
+      #ff0000 0%,
+      #ff6600 11%,
+      #ffcc00 22%,
+      #33ff00 33%,
+      #00ffcc 44%,
+      #0088ff 55%,
+      #8800ff 66%,
+      #ff00cc 77%,
+      #ff0055 88%,
+      #ff0000 100%
+    );
+    background-size: 250% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: rainbowSlide 4s linear infinite;
+
+    /* 3D extrusion หลายชั้น */
+    filter:
+      drop-shadow(1px  1px 0px rgba(255,100,0,0.9))
+      drop-shadow(2px  2px 0px rgba(200,50,200,0.7))
+      drop-shadow(3px  3px 0px rgba(100,0,200,0.6))
+      drop-shadow(4px  4px 0px rgba(0,50,150,0.5))
+      drop-shadow(5px  5px 0px rgba(0,0,80,0.4))
+      drop-shadow(6px  6px 0px rgba(0,0,40,0.3))
+      drop-shadow(0px 14px 24px rgba(120,0,255,0.35))
+      drop-shadow(0px  6px 12px rgba(255,100,0,0.25));
+
+    transform: rotateX(8deg) rotateY(-3deg);
+    transform-style: preserve-3d;
+    transition: transform 0.4s ease, filter 0.4s ease, animation-duration 0.3s;
+  }
+
+  h1 .title-3d:hover {
+    transform: rotateX(2deg) rotateY(3deg) scale(1.05) translateY(-4px);
+    animation-duration: 1.5s;
+    filter:
+      drop-shadow(1px  1px 0px rgba(255,50,50,1))
+      drop-shadow(2px  2px 0px rgba(255,0,150,0.9))
+      drop-shadow(3px  3px 0px rgba(150,0,255,0.8))
+      drop-shadow(4px  4px 0px rgba(0,100,255,0.7))
+      drop-shadow(5px  5px 0px rgba(0,200,150,0.5))
+      drop-shadow(6px  6px 0px rgba(0,0,60,0.4))
+      drop-shadow(0px 18px 32px rgba(180,0,255,0.55))
+      drop-shadow(0px  8px 18px rgba(255,150,0,0.4));
+  }
+
+  @keyframes rainbowSlide {
+    0%   { background-position: 0%   center; }
+    100% { background-position: 250% center; }
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 1rem;
+    margin-bottom: 30px;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+
+  .stat-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 10px 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--text-dim);
+  }
+
+  .stat-pill span { color: var(--accent); font-weight: 700; }
+
+  /* TOPIC SELECTOR */
+  .topic-section {
+    margin-bottom: 30px;
+  }
+
+  .section-label {
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .topic-btn {
+    background: linear-gradient(135deg, #0d1b2e, #112240);
+    border: 1px solid #1e3a5f;
+    border-radius: 14px;
+    padding: 13px 16px;
+    cursor: pointer;
+    color: var(--text-dim);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 0.88rem;
+    text-align: left;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* shimmer sweep on hover */
+  .topic-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(
+      120deg,
+      transparent 0%,
+      rgba(0, 212, 255, 0.08) 50%,
+      transparent 100%
+    );
+    transition: left 0.4s ease;
+    pointer-events: none;
+  }
+
+  .topic-btn:hover::before { left: 150%; }
+
+  .topic-btn:hover {
+    border-color: var(--accent);
+    color: #ffffff;
+    background: linear-gradient(135deg, #0d1f35, #0f2a45);
+    transform: translateY(-2px) scale(1.02);
+    box-shadow:
+      0 4px 15px rgba(0, 212, 255, 0.15),
+      0 0 0 1px rgba(0, 212, 255, 0.2) inset;
+  }
+
+  .topic-btn.active {
+    background: linear-gradient(135deg, #0a1f3d, #0d2a50);
+    border-color: var(--accent);
+    color: #ffffff;
+    box-shadow:
+      0 0 12px rgba(0, 212, 255, 0.35),
+      0 0 30px rgba(0, 212, 255, 0.12),
+      0 0 0 1px rgba(0, 212, 255, 0.3) inset;
+    animation: btnPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 0 0 12px rgba(0,212,255,0.35), 0 0 30px rgba(0,212,255,0.12), 0 0 0 1px rgba(0,212,255,0.3) inset; }
+    50%       { box-shadow: 0 0 20px rgba(0,212,255,0.55), 0 0 50px rgba(0,212,255,0.22), 0 0 0 1px rgba(0,212,255,0.5) inset; }
+  }
+
+  .topic-emoji {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 0 4px rgba(0,212,255,0));
+  }
+
+  .topic-btn:hover .topic-emoji,
+  .topic-btn.active .topic-emoji {
+    transform: scale(1.25) rotate(-5deg);
+    filter: drop-shadow(0 0 6px rgba(0, 212, 255, 0.7));
+  }
+
+  .topic-name {
+    flex: 1;
+    font-weight: 500;
+  }
+
+  /* glowing ring that expands on active */
+  .topic-glow-ring {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    width: 100%; height: 100%;
+    border-radius: 14px;
+    border: 1.5px solid rgba(0, 212, 255, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+  }
+
+  .topic-btn.active .topic-glow-ring {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+    animation: ringPulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes ringPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1.08); opacity: 0.6; }
+    50%       { transform: translate(-50%, -50%) scale(1.14); opacity: 1; }
+  }
+
+  /* START BUTTON */
+  .start-wrap { text-align: center; margin: 30px 0; }
+
+  .btn-start {
+    background: linear-gradient(135deg, #00d4ff, #7c3aed);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    cursor: pointer;
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 16px 50px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 30px rgba(0,212,255,0.25);
+  }
+
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(0,212,255,0.4);
+  }
+
+  .btn-start:active { transform: translateY(0); }
+
+  /* QUIZ SCREEN */
+  #quiz-screen { display: none; }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .q-counter {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+  .q-counter strong { color: var(--accent); font-size: 1.3rem; }
+
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--accent3);
+  }
+
+  .timer {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--warn);
+    min-width: 60px;
+    text-align: right;
+  }
+  .timer.urgent { color: var(--danger); animation: pulse 0.5s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    margin-bottom: 30px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+  }
+
+  .topic-tag {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  /* OPTIONS */
+  .options-grid {
+    display: grid;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .option-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 1rem;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    line-height: 1.6;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--surface3);
+    transform: translateX(4px);
+  }
+
+  .option-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .option-btn.correct {
+    background: rgba(16,185,129,0.12);
+    border-color: var(--accent3);
+  }
+  .option-btn.correct .option-label {
+    background: var(--accent3);
+    border-color: var(--accent3);
+    color: white;
+  }
+
+  .option-btn.wrong {
+    background: rgba(239,68,68,0.1);
+    border-color: var(--danger);
+  }
+  .option-btn.wrong .option-label {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: white;
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    display: none;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .feedback-box.correct-fb {
+    background: rgba(16,185,129,0.1);
+    border: 1px solid rgba(16,185,129,0.3);
+    color: var(--accent3);
+  }
+
+  .feedback-box.wrong-fb {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.25);
+    color: #fca5a5;
+  }
+
+  .feedback-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+  }
+
+  .feedback-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  /* ── Answer pop + screen shake ───────────────── */
+  @keyframes popCorrect {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.07); box-shadow: 0 0 30px rgba(0,255,140,0.5); }
+    65%  { transform: scale(0.97); }
+    100% { transform: scale(1); }
+  }
+  @keyframes popWrong {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-8px); }
+    40%     { transform: translateX(8px); }
+    60%     { transform: translateX(-5px); }
+    80%     { transform: translateX(5px); }
+  }
+  @keyframes screenShake {
+    0%,100% { transform: translate(0,0); }
+    15%     { transform: translate(-8px, 3px); }
+    30%     { transform: translate(8px,-3px); }
+    45%     { transform: translate(-5px, 2px); }
+    60%     { transform: translate(5px,-2px); }
+    75%     { transform: translate(-3px, 1px); }
+    90%     { transform: translate(3px,-1px); }
+  }
+
+  .pop-correct { animation: popCorrect 0.42s ease forwards; }
+  .pop-wrong   { animation: popWrong   0.45s ease forwards; }
+  #quiz-screen.shake { animation: screenShake 0.5s ease; }
+
+  /* NEXT BUTTON */
+  .btn-next {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(124,58,237,0.15));
+    border: 1px solid rgba(0,212,255,0.3);
+    border-radius: 14px;
+    color: var(--accent);
+    cursor: pointer;
+    font-family: 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 16px;
+    transition: all 0.2s;
+    display: none;
+  }
+
+  .btn-next:hover {
+    background: linear-gradient(135deg, rgba(0,212,255,0.25), rgba(124,58,237,0.25));
+    box-shadow: var(--glow);
+  }
+
+  /* RESULT SCREEN */
+  #result-screen { display: none; }
+
+  .result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 50px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+  }
+
+  .result-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+  }
+
+  .result-title {
+    font-family: 'Prompt', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .result-score-big {
+    font-family: 'Prompt', sans-serif;
+    font-size: 4.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin: 20px 0 10px;
+  }
+
+  .result-score-label {
+    color: var(--text-dim);
+    font-size: 1rem;
+    margin-bottom: 30px;
+  }
+
+  .result-metrics {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+    margin: 30px 0;
+    padding: 24px;
+    background: var(--surface2);
+    border-radius: 16px;
+  }
+
+  .metric {
+    text-align: center;
+  }
+  .metric-val {
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+  .metric-val.green { color: var(--accent3); }
+  .metric-val.red { color: var(--danger); }
+  .metric-val.blue { color: var(--accent); }
+  .metric-label { color: var(--text-dim); font-size: 0.85rem; margin-top: 4px; }
+
+  .grade-badge {
+    display: inline-block;
+    padding: 10px 30px;
+    border-radius: 50px;
+    font-family: 'Prompt', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+  }
+  .grade-A { background: rgba(16,185,129,0.2); color: var(--accent3); border: 1px solid var(--accent3); }
+  .grade-B { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid var(--accent); }
+  .grade-C { background: rgba(245,158,11,0.15); color: var(--warn); border: 1px solid var(--warn); }
+  .grade-D { background: rgba(239,68,68,0.12); color: var(--danger); border: 1px solid var(--danger); }
+
+  .btn-group { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  .btn-retry {
+    background: linear-gradient(135deg, #00d4ff, #7c3aed);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    cursor: pointer;
+    font-family: 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 14px 36px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(0,212,255,0.2);
+  }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,255,0.35); }
+
+  .btn-home {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: 'Prompt', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 14px 36px;
+    transition: all 0.2s;
+  }
+  .btn-home:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* HOME SCREEN */
+  #home-screen {}
+
+  /* LOADING */
+  .loading-overlay {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .spinner {
+    width: 48px; height: 48px;
+    border: 3px solid var(--surface2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-text { color: var(--text-dim); font-size: 0.95rem; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 30px 0;
+  }
+
+  /* Mobile */
+  @media (max-width: 600px) {
+    .quiz-header { flex-wrap: wrap; gap: 10px; }
+    .result-score-big { font-size: 3rem; }
+    .result-metrics { gap: 20px; }
+    .stat-pill { font-size: 0.8rem; }
+    header { padding: 30px 10px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">กำลังโหลดข้อสอบ...</div>
+</div>
+
+<div class="container">
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen">
+    <header>
+      <div class="badge">⚗️ เคมี ม.ปลาย</div>
+      <h1>
+        <span class="title-3d">แบบทดสอบ<br>ไฟฟ้าเคมี</span>
+      </h1>
+      <p class="subtitle">เนื้อหาจาก SciMath.org · ครอบคลุม 12 บทเรียน</p>
+      <div class="stats-row">
+        <div class="stat-pill">📚 <span>30</span> ข้อ</div>
+        <div class="stat-pill">⏱️ <span>30</span> วิ/ข้อ</div>
+        <div class="stat-pill">🎯 หัวข้อให้เลือก</div>
+      </div>
+    </header>
+
+    <div class="topic-section">
+      <div class="section-label">⚡ เลือกหัวข้อที่ต้องการทำ</div>
+      <div class="topic-grid" id="topic-grid">
+        <button class="topic-btn active" data-topic="all" onclick="toggleTopic(this)">
+          <span class="topic-emoji">🌐</span>
+          <span class="topic-name">ทุกหัวข้อ</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="oxidation" onclick="toggleTopic(this)">
+          <span class="topic-emoji">🔢</span>
+          <span class="topic-name">เลขออกซิเดชัน</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="redox" onclick="toggleTopic(this)">
+          <span class="topic-emoji">⚗️</span>
+          <span class="topic-name">ปฏิกิริยารีดอกซ์</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="galvanic" onclick="toggleTopic(this)">
+          <span class="topic-emoji">🔋</span>
+          <span class="topic-name">เซลล์กัลวานิก</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="diagram" onclick="toggleTopic(this)">
+          <span class="topic-emoji">📊</span>
+          <span class="topic-name">แผนภาพเซลล์</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="electrolysis" onclick="toggleTopic(this)">
+          <span class="topic-emoji">⚡</span>
+          <span class="topic-name">อิเล็กโทรลิซีส</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="standard" onclick="toggleTopic(this)">
+          <span class="topic-emoji">📏</span>
+          <span class="topic-name">ศักย์ไฟฟ้ามาตรฐาน</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="battery" onclick="toggleTopic(this)">
+          <span class="topic-emoji">🔌</span>
+          <span class="topic-name">เซลล์ปฐมภูมิ / แบตเตอรี่</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+        <button class="topic-btn" data-topic="corrosion" onclick="toggleTopic(this)">
+          <span class="topic-emoji">🦾</span>
+          <span class="topic-name">การผุกร่อนของโลหะ</span>
+          <span class="topic-glow-ring"></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="start-wrap">
+      <button class="btn-start" onclick="startQuiz()">เริ่มทำแบบทดสอบ →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="quiz-header">
+      <div class="q-counter">ข้อ <strong id="q-num">1</strong> / <span id="q-total">10</span></div>
+      <div class="score-display">✅ <span id="score-live">0</span> คะแนน</div>
+      <div class="timer" id="timer">30</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="question-card">
+      <div class="topic-tag" id="q-topic-tag">หัวข้อ</div>
+      <div class="question-text" id="question-text">คำถาม</div>
+    </div>
+
+    <div class="options-grid" id="options-grid"></div>
+
+    <div class="feedback-box" id="feedback-box">
+      <div class="feedback-title" id="feedback-title"></div>
+      <div class="feedback-text" id="feedback-text"></div>
+    </div>
+
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">ข้อถัดไป →</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-card">
+      <div class="result-icon" id="result-icon">🏆</div>
+      <div class="result-title" id="result-title">ผลการทดสอบ</div>
+      <div class="result-score-big" id="result-score">0%</div>
+      <div class="result-score-label" id="result-score-label">คะแนน</div>
+      <div class="grade-badge" id="grade-badge">เกรด A</div>
+      <div class="result-metrics">
+        <div class="metric">
+          <div class="metric-val green" id="m-correct">0</div>
+          <div class="metric-label">ตอบถูก</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val red" id="m-wrong">0</div>
+          <div class="metric-label">ตอบผิด</div>
+        </div>
+        <div class="metric">
+          <div class="metric-val blue" id="m-total">0</div>
+          <div class="metric-label">ทั้งหมด</div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn-retry" onclick="retryQuiz()">ทำใหม่อีกครั้ง</button>
+        <button class="btn-home" onclick="goHome()">กลับหน้าหลัก</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Particle canvas & flash overlay -->
+<canvas id="fx-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;display:none;"></canvas>
+<div id="flash-overlay" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:998;opacity:0;transition:opacity 0.38s ease;"></div>
+
+<script>
+const ALL_QUESTIONS = [
+  // OXIDATION NUMBER
+  {topic:"oxidation", topicLabel:"เลขออกซิเดชัน",
+   q:"เลขออกซิเดชันของธาตุอิสระทุกชนิด เช่น Na, Zn, H₂, N₂ มีค่าเท่ากับเท่าใด?",
+   opts:["0","−1","+1","ขึ้นอยู่กับธาตุ"],
+   ans:0, exp:"เลขออกซิเดชันของธาตุอิสระทุกชนิด ไม่ว่าจะเป็นโมเลกุลที่มีกี่อะตอมก็ตาม มีค่าเท่ากับ 0 เสมอ"},
+  {topic:"oxidation", topicLabel:"เลขออกซิเดชัน",
+   q:"เลขออกซิเดชันของ H ในสารประกอบไฮไดรด์ของโลหะ เช่น NaH, CaH₂ มีค่าเท่ากับเท่าใด?",
+   opts:["+1","−1","0","+2"],
+   ans:1, exp:"เมื่อ H รวมตัวกับโลหะ (ไฮไดรด์โลหะ) H จะมีเลขออกซิเดชันเป็น −1 แต่ถ้า H รวมกับอโลหะ H จะมีเลขออกซิเดชันเป็น +1"},
+  {topic:"oxidation", topicLabel:"เลขออกซิเดชัน",
+   q:"เลขออกซิเดชันของ Cr ใน [Cr(H₂O)₄Cl₂]ClO₄ มีค่าเท่ากับเท่าใด?",
+   opts:["+1","+2","+3","+4"],
+   ans:2, exp:"ให้ Cr = A; H₂O มี ON=0, Cl⁻ มี ON=−1, ClO₄ มี ON=−1 ดังนั้น A+(0×4)+(−1×2)+(−1)=0 → A=+3"},
+  {topic:"oxidation", topicLabel:"เลขออกซิเดชัน",
+   q:"เลขออกซิเดชันของ O ในสารประกอบเปอร์ออกไซด์ เช่น H₂O₂ มีค่าเท่ากับเท่าใด?",
+   opts:["−2","−1","0","+1"],
+   ans:1, exp:"ในสารประกอบเปอร์ออกไซด์ (เช่น H₂O₂, BaO₂) ออกซิเจนมีเลขออกซิเดชันเท่ากับ −1 ไม่ใช่ −2 เหมือนในสารประกอบทั่วไป"},
+  {topic:"oxidation", topicLabel:"เลขออกซิเดชัน",
+   q:"เลขออกซิเดชันของ Cl ใน HClO₄ มีค่าเท่าใด?",
+   opts:["+1","+3","+5","+7"],
+   ans:3, exp:"ใน HClO₄: H=+1, O=−2 (×4=−8), รวม=−7 ดังนั้น Cl=+7 (เนื่องจาก +1+Cl−8=0)"},
+
+  // REDOX
+  {topic:"redox", topicLabel:"ปฏิกิริยารีดอกซ์",
+   q:"สารที่ให้อิเล็กตรอนในปฏิกิริยารีดอกซ์ เรียกว่าอะไร?",
+   opts:["ตัวออกซิไดซ์","ตัวรีดิวซ์","แคตาลิสต์","ไอออน"],
+   ans:1, exp:"ตัวรีดิวซ์ (Reducing agent) คือสารที่ให้อิเล็กตรอน และตัวมันเองจะถูกออกซิไดซ์ (เลขออกซิเดชันเพิ่มขึ้น)"},
+  {topic:"redox", topicLabel:"ปฏิกิริยารีดอกซ์",
+   q:"ปฏิกิริยา Cu(s) + 2AgNO₃(aq) → Cu(NO₃)₂(aq) + 2Ag(s) ข้อใดถูก?",
+   opts:["Cu เป็นตัวออกซิไดซ์","Ag⁺ เป็นตัวรีดิวซ์","Cu เป็นตัวรีดิวซ์ และ Ag⁺ เป็นตัวออกซิไดซ์","ไม่ใช่ปฏิกิริยารีดอกซ์"],
+   ans:2, exp:"Cu ให้ e⁻ (เลขออกซิเดชันเพิ่มขึ้น) จึงเป็นตัวรีดิวซ์ และ Ag⁺ รับ e⁻ (เลขออกซิเดชันลดลง) จึงเป็นตัวออกซิไดซ์"},
+  {topic:"redox", topicLabel:"ปฏิกิริยารีดอกซ์",
+   q:"การพิจารณาว่าปฏิกิริยาใดเป็นปฏิกิริยารีดอกซ์ ดูจากอะไร?",
+   opts:["อุณหภูมิที่เปลี่ยนไป","เลขออกซิเดชันที่เปลี่ยนแปลง","ความเข้มข้นของสารละลาย","สีของสารละลาย"],
+   ans:1, exp:"ปฏิกิริยารีดอกซ์คือปฏิกิริยาที่มีการเปลี่ยนแปลงเลขออกซิเดชัน โดยสารหนึ่งมีเลขออกซิเดชันเพิ่มขึ้นและอีกสารมีเลขออกซิเดชันลดลง"},
+  {topic:"redox", topicLabel:"ปฏิกิริยารีดอกซ์",
+   q:"ปฏิกิริยาออกซิเดชันและปฏิกิริยารีดักชันเกิดขึ้นในลักษณะใด?",
+   opts:["เกิดแยกกันคนละขั้น","เกิดขึ้นพร้อมกันเสมอ","ออกซิเดชันเกิดก่อนเสมอ","รีดักชันเกิดก่อนเสมอ"],
+   ans:1, exp:"ปฏิกิริยาออกซิเดชันและรีดักชันเกิดขึ้นพร้อมกันเสมอ เพราะ e⁻ ที่ให้จากสารหนึ่งต้องถูกรับโดยอีกสารหนึ่งเสมอ"},
+
+  // GALVANIC CELL
+  {topic:"galvanic", topicLabel:"เซลล์กัลวานิก",
+   q:"ขั้วไฟฟ้าที่เกิดปฏิกิริยาออกซิเดชันในเซลล์กัลวานิกเรียกว่าอะไร?",
+   opts:["แคโทด","แอโนด","อิเล็กโทรด","สะพานเกลือ"],
+   ans:1, exp:"แอโนด (Anode) คือขั้วที่เกิดปฏิกิริยาออกซิเดชัน (ให้ e⁻) ส่วนแคโทด (Cathode) คือขั้วที่เกิดปฏิกิริยารีดักชัน (รับ e⁻)"},
+  {topic:"galvanic", topicLabel:"เซลล์กัลวานิก",
+   q:"หน้าที่หลักของสะพานเกลือ (Salt bridge) ในเซลล์กัลวานิกคืออะไร?",
+   opts:["ส่งอิเล็กตรอนระหว่างครึ่งเซลล์","รักษาสมดุลประจุในสารละลายทั้งสองครึ่งเซลล์","เพิ่มความต่างศักย์ของเซลล์","ป้องกันการสูญเสียสารละลาย"],
+   ans:1, exp:"สะพานเกลือทำหน้าที่เชื่อมต่อสองครึ่งเซลล์และรักษาความสมดุลทางไฟฟ้าโดยให้ไอออนเคลื่อนที่ระหว่างครึ่งเซลล์ ป้องกันการสะสมของประจุ"},
+  {topic:"galvanic", topicLabel:"เซลล์กัลวานิก",
+   q:"ในเซลล์กัลวานิก Zn-Cu อิเล็กตรอนไหลจากที่ใดไปยังที่ใด?",
+   opts:["จาก Cu ไป Zn ผ่านวงจรภายนอก","จาก Zn ไป Cu ผ่านวงจรภายนอก","จากแคโทดไปแอโนด","จาก Cu²⁺ ไป Zn²⁺"],
+   ans:1, exp:"Zn เป็นแอโนด (ให้ e⁻) ดังนั้น e⁻ จะไหลจาก Zn → Cu (แคโทด) ผ่านวงจรภายนอก"},
+  {topic:"galvanic", topicLabel:"เซลล์กัลวานิก",
+   q:"แรงเคลื่อนไฟฟ้า (emf) ของเซลล์คืออะไร?",
+   opts:["กระแสไฟฟ้าในเซลล์","ความต่างศักย์ระหว่างอิเล็กโทรด","ความเข้มข้นของสารละลาย","จำนวนอิเล็กตรอนที่ถ่ายเท"],
+   ans:1, exp:"แรงเคลื่อนไฟฟ้า (electromotive force: emf) คือความต่างศักย์ระหว่างขั้วไฟฟ้าทั้งสอง มีหน่วยเป็นโวลต์ (Volt)"},
+
+  // CELL DIAGRAM
+  {topic:"diagram", topicLabel:"แผนภาพเซลล์",
+   q:"แผนภาพเซลล์กัลวานิก Zn | Zn²⁺ || Cu²⁺ | Cu ครึ่งเซลล์ด้านซ้ายของ || คือส่วนใด?",
+   opts:["ครึ่งเซลล์รีดักชัน (แคโทด)","ครึ่งเซลล์ออกซิเดชัน (แอโนด)","สะพานเกลือ","ขั้วบวก"],
+   ans:1, exp:"ตามหลักการเขียนแผนภาพเซลล์ ครึ่งเซลล์ที่เกิดออกซิเดชัน (แอโนด) เขียนทางซ้ายของ || และครึ่งเซลล์รีดักชัน (แคโทด) เขียนทางขวา"},
+  {topic:"diagram", topicLabel:"แผนภาพเซลล์",
+   q:"เครื่องหมาย // หรือ || ในแผนภาพเซลล์แทนสิ่งใด?",
+   opts:["ขั้วไฟฟ้า","สะพานเกลือหรือสะพานไอออน","วงจรภายนอก","ขอบเขตระหว่างเฟส"],
+   ans:1, exp:"เครื่องหมาย // หรือ || แทนสะพานเกลือ (salt bridge) หรือสะพานไอออนที่กั้นระหว่างครึ่งเซลล์ออกซิเดชันและรีดักชัน"},
+  {topic:"diagram", topicLabel:"แผนภาพเซลล์",
+   q:"การเขียนครึ่งเซลล์ที่มีสารสองชนิดในสถานะเดียวกัน เช่น Fe²⁺ และ Fe³⁺ ใช้เครื่องหมายใดคั่น?",
+   opts:["/","|","||",","],
+   ans:3, exp:"สำหรับครึ่งเซลล์ที่มีสารสถานะเดียวกันมากกว่าหนึ่งชนิด ใช้เครื่องหมายจุลภาค (,) คั่น เช่น Fe(s)/Fe²⁺(aq),Fe³⁺(aq)//..."},
+
+  // ELECTROLYSIS
+  {topic:"electrolysis", topicLabel:"อิเล็กโทรลิซีส",
+   q:"เซลล์อิเล็กโทรไลต์ทำหน้าที่เปลี่ยนพลังงานในรูปใด?",
+   opts:["เคมี→ไฟฟ้า","ไฟฟ้า→เคมี","ไฟฟ้า→ความร้อน","เคมี→ความร้อน"],
+   ans:1, exp:"เซลล์อิเล็กโทรไลต์ทำหน้าที่เปลี่ยนพลังงานไฟฟ้าเป็นพลังงานเคมี (ตรงข้ามกับเซลล์กัลวานิกที่เปลี่ยนพลังงานเคมีเป็นไฟฟ้า)"},
+  {topic:"electrolysis", topicLabel:"อิเล็กโทรลิซีส",
+   q:"ในการแยกสารละลาย CuSO₄ ด้วยกระแสไฟฟ้า สิ่งใดเกิดขึ้นที่ขั้วแคโทด?",
+   opts:["แก๊ส O₂","แก๊ส H₂","โลหะ Cu","SO₄²⁻"],
+   ans:2, exp:"Cu²⁺ มีค่า E⁰=+0.34V สูงกว่า H₂O (E⁰=−0.83V) จึงรับ e⁻ ได้ดีกว่า ดังนั้นที่แคโทดจะได้โลหะ Cu เกาะ"},
+  {topic:"electrolysis", topicLabel:"อิเล็กโทรลิซีส",
+   q:"ในการแยกสารละลาย CuSO₄ ด้วยไฟฟ้า ค่า E⁰cell ที่คำนวณได้คือเท่าใด และหมายความว่าอย่างไร?",
+   opts:["−0.89V → เกิดเองไม่ได้ ต้องใช้พลังงานไฟฟ้า","−0.89V → เกิดเองได้","+0.89V → เกิดเองได้","0V → ไม่มีปฏิกิริยา"],
+   ans:0, exp:"E⁰cell = +0.34 − (+1.23) = −0.89V ค่าติดลบแสดงว่าเกิดเองไม่ได้ ต้องใช้พลังงานไฟฟ้ามากกว่า 0.89V จึงเกิดปฏิกิริยา"},
+  {topic:"electrolysis", topicLabel:"อิเล็กโทรลิซีส",
+   q:"ในเซลล์อิเล็กโทรไลต์ ขั้วแอโนดต่ออยู่กับขั้วใดของแบตเตอรี่?",
+   opts:["ขั้วลบ","ขั้วบวก","ทั้งสองขั้ว","ไม่ต่อกับแบตเตอรี่"],
+   ans:1, exp:"ในเซลล์อิเล็กโทรไลต์ ขั้วแอโนดต่อกับขั้วบวกของแบตเตอรี่ (เกิดออกซิเดชัน) และขั้วแคโทดต่อกับขั้วลบ (เกิดรีดักชัน)"},
+
+  // STANDARD POTENTIAL
+  {topic:"standard", topicLabel:"ศักย์ไฟฟ้ามาตรฐาน",
+   q:"อิเล็กโทรดมาตรฐานไฮโดรเจน (SHE) กำหนดค่าศักย์ไฟฟ้าครึ่งเซลล์มาตรฐานเท่าใด?",
+   opts:["−1.00 V","0.00 V","+1.00 V","+1.23 V"],
+   ans:1, exp:"อิเล็กโทรดมาตรฐานไฮโดรเจน (Standard Hydrogen Electrode, SHE) กำหนดให้มีค่า E⁰ = 0.00 V เพื่อใช้เป็นอิเล็กโทรดอ้างอิง"},
+  {topic:"standard", topicLabel:"ศักย์ไฟฟ้ามาตรฐาน",
+   q:"ถ้า E⁰ ของครึ่งเซลล์มีค่าเป็นบวกมาก หมายความว่าอย่างไร?",
+   opts:["ชิง e⁻ ได้ดีกว่าครึ่งเซลล์ H₂","ชิง e⁻ ได้น้อยกว่าครึ่งเซลล์ H₂","ให้ e⁻ ได้ดี","ไม่เกิดปฏิกิริยา"],
+   ans:0, exp:"ถ้า E⁰ เป็นบวกมาก แสดงว่าครึ่งเซลล์นั้นชิง e⁻ (รับ e⁻) ได้ดีกว่าครึ่งเซลล์ H₂ จึงเป็นตัวออกซิไดซ์ที่ดี"},
+  {topic:"standard", topicLabel:"ศักย์ไฟฟ้ามาตรฐาน",
+   q:"การคำนวณ E⁰cell ของเซลล์กัลวานิกใช้สูตรใด?",
+   opts:["E⁰cell = E⁰แอโนด − E⁰แคโทด","E⁰cell = E⁰แคโทด − E⁰แอโนด","E⁰cell = E⁰แคโทด + E⁰แอโนด","E⁰cell = E⁰แอโนด × E⁰แคโทด"],
+   ans:1, exp:"E⁰cell = E⁰แคโทด (ขั้วบวก) − E⁰แอโนด (ขั้วลบ) ถ้า E⁰cell > 0 ปฏิกิริยาเกิดได้เอง ถ้า < 0 เกิดไม่ได้"},
+  {topic:"standard", topicLabel:"ศักย์ไฟฟ้ามาตรฐาน",
+   q:"จาก E⁰: Zn²⁺/Zn = −0.76V, Cu²⁺/Cu = +0.34V ค่า E⁰cell ของเซลล์ Zn-Cu คือเท่าใด?",
+   opts:["−1.10 V","0.42 V","1.10 V","0.10 V"],
+   ans:2, exp:"E⁰cell = E⁰Cu − E⁰Zn = (+0.34) − (−0.76) = +1.10 V ค่าบวกแสดงว่าเซลล์นี้เกิดได้เอง"},
+
+  // BATTERY
+  {topic:"battery", topicLabel:"เซลล์ปฐมภูมิ/แบตเตอรี่",
+   q:"เซลล์แห้ง (ถ่านไฟฉาย) ให้ศักย์ไฟฟ้าประมาณเท่าใด?",
+   opts:["1.0 V","1.5 V","2.0 V","3.0 V"],
+   ans:1, exp:"เซลล์แห้ง (Dry Cell / LeClanche Cell) ให้ศักย์ไฟฟ้าประมาณ 1.5 โวลต์ โดยใช้ Zn เป็นแอโนด และ MnO₂/NH₄Cl เป็นส่วนประกอบ"},
+  {topic:"battery", topicLabel:"เซลล์ปฐมภูมิ/แบตเตอรี่",
+   q:"เซลล์แอลคาไลน์ต่างจากเซลล์แห้งในข้อใด?",
+   opts:["ใช้ MnO₂ ต่างชนิดกัน","ใช้ KOH แทน NH₄Cl เป็นอิเล็กโทรไลต์","ใช้ขั้วทองแดงแทนสังกะสี","ให้ศักย์ไฟฟ้าสูงกว่า 1.5 V"],
+   ans:1, exp:"เซลล์แอลคาไลน์ใช้ KOH (เบส) แทน NH₄Cl เป็นอิเล็กโทรไลต์ ทำให้สามารถให้กระแสไฟฟ้าได้มากกว่าและนานกว่าเซลล์แห้ง"},
+  {topic:"battery", topicLabel:"เซลล์ปฐมภูมิ/แบตเตอรี่",
+   q:"แบตเตอรี่รถยนต์ประกอบด้วยกี่เซลล์ และให้ศักย์ไฟฟ้ารวมเท่าใด?",
+   opts:["4 เซลล์, 8V","6 เซลล์, 12V","8 เซลล์, 12V","6 เซลล์, 6V"],
+   ans:1, exp:"แบตเตอรี่รถยนต์ประกอบด้วย 6 เซลล์ต่ออนุกรม แต่ละเซลล์ให้ 2V รวมได้ 12V ใช้แผ่น Pb และ PbO₂ กับ H₂SO₄ เป็นอิเล็กโทรไลต์"},
+  {topic:"battery", topicLabel:"เซลล์ปฐมภูมิ/แบตเตอรี่",
+   q:"เซลล์ลิเทียมไอออนให้ศักย์ไฟฟ้าสูงถึงประมาณเท่าใด?",
+   opts:["1.5 V","2.0 V","3.0 V","4.5 V"],
+   ans:2, exp:"เซลล์ลิเทียมไอออนให้ศักย์ไฟฟ้าสูงถึง 3 โวลต์ โดยใช้ Li เป็นแอโนด (ศักย์รีดักชันมาตรฐานต่ำสุด) และสารประกอบแทรกชั้นเป็นแคโทด"},
+
+  // CORROSION
+  {topic:"corrosion", topicLabel:"การผุกร่อนของโลหะ",
+   q:"สนิมเหล็ก (Fe₂O₃·xH₂O) เกิดจากปฏิกิริยาประเภทใด?",
+   opts:["ปฏิกิริยากรด-เบส","ปฏิกิริยาการตกตะกอน","ปฏิกิริยารีดอกซ์","ปฏิกิริยาการสลายตัว"],
+   ans:2, exp:"การผุกร่อนของโลหะเป็นปฏิกิริยารีดอกซ์ โดยโลหะเกิดปฏิกิริยาออกซิเดชัน (ให้ e⁻) และ O₂/H₂O รับ e⁻ เกิดรีดักชัน"},
+  {topic:"corrosion", topicLabel:"การผุกร่อนของโลหะ",
+   q:"วิธี 'แคโธดิก' (Cathodic Protection) ป้องกันสนิมเหล็กโดยหลักการใด?",
+   opts:["เคลือบผิวด้วยสี","ใช้โลหะที่เสีย e⁻ ง่ายกว่า Fe ติดกับ Fe","ทำให้ Fe กลายเป็นแคโทด โดยใช้โลหะที่เสีย e⁻ ง่ายกว่า","เคลือบด้วยโลหะที่เสีย e⁻ ยากกว่า"],
+   ans:2, exp:"วิธีแคโธดิกใช้โลหะที่เสีย e⁻ ง่ายกว่า Fe (เช่น Zn, Mg) ทำให้ Fe มีสภาวะเป็นแคโทด โดยโลหะนั้นจะเสีย e⁻ แทน Fe"},
+  {topic:"corrosion", topicLabel:"การผุกร่อนของโลหะ",
+   q:"ภาวะแวดล้อมหลักที่ทำให้เหล็กเกิดการผุกร่อนคืออะไร?",
+   opts:["ความร้อนและแสง","ความชื้นและออกซิเจน","กรดและเบส","เกลือและน้ำตาล"],
+   ans:1, exp:"ภาวะแวดล้อมที่ทำให้โลหะผุกร่อน คือ ความชื้น (H₂O) และออกซิเจน (O₂) ซึ่งทำหน้าที่รับ e⁻ จากโลหะในปฏิกิริยารีดอกซ์"},
+  {topic:"corrosion", topicLabel:"การผุกร่อนของโลหะ",
+   q:"เหล็กกล้าไม่เกิดสนิม (Stainless Steel) มีส่วนผสมหลักคืออะไร?",
+   opts:["Fe + Cu","Fe + Ni","Fe + Cr","Fe + Zn"],
+   ans:2, exp:"เหล็กกล้าไม่เกิดสนิม (Stainless Steel) คือ Fe ผสม Cr (โครเมียม) โดย Cr จะเกิด Cr₂O₃ เคลือบผิว ป้องกันการผุกร่อนต่อไป"},
+];
+
+let selectedTopics = ['all'];
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let correctCount = 0;
+let wrongCount = 0;
+let timerInterval = null;
+let timeLeft = 30;
+let answered = false;
+
+function toggleTopic(btn) {
+  const topic = btn.dataset.topic;
+  const allBtn = document.querySelector('[data-topic="all"]');
+
+  if (topic === 'all') {
+    selectedTopics = ['all'];
+    document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    return;
+  }
+
+  // Remove 'all' if specific topic selected
+  allBtn.classList.remove('active');
+  if (selectedTopics.includes('all')) selectedTopics = [];
+
+  if (btn.classList.contains('active')) {
+    btn.classList.remove('active');
+    selectedTopics = selectedTopics.filter(t => t !== topic);
+    if (selectedTopics.length === 0) {
+      selectedTopics = ['all'];
+      allBtn.classList.add('active');
+    }
+  } else {
+    btn.classList.add('active');
+    selectedTopics.push(topic);
+  }
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  let pool;
+  if (selectedTopics.includes('all')) {
+    pool = ALL_QUESTIONS;
+  } else {
+    pool = ALL_QUESTIONS.filter(q => selectedTopics.includes(q.topic));
+  }
+
+  if (pool.length === 0) { alert('ไม่พบข้อสอบในหัวข้อที่เลือก'); return; }
+
+  currentQuestions = shuffle(pool).slice(0, Math.min(10, pool.length));
+  currentIndex = 0;
+  score = 0;
+  correctCount = 0;
+  wrongCount = 0;
+  answered = false;
+
+  document.getElementById('home-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('q-total').textContent = currentQuestions.length;
+
+  showQuestion();
+}
+
+function showQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+
+  document.getElementById('q-num').textContent = currentIndex + 1;
+  document.getElementById('score-live').textContent = score;
+  document.getElementById('q-topic-tag').textContent = q.topicLabel;
+  document.getElementById('question-text').textContent = q.q;
+
+  const fill = ((currentIndex) / currentQuestions.length) * 100;
+  document.getElementById('progress-fill').style.width = fill + '%';
+
+  // Shuffle options
+  const indices = shuffle([0, 1, 2, 3]);
+  const shuffledOpts = indices.map(i => q.opts[i]);
+  const newAns = indices.indexOf(q.ans);
+
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = '';
+  const labels = ['A', 'B', 'C', 'D'];
+  shuffledOpts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-label">${labels[i]}</span>${opt}`;
+    btn.onclick = () => selectAnswer(i, newAns, q.exp, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('feedback-box').style.display = 'none';
+  document.getElementById('btn-next').style.display = 'none';
+
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timeLeft = 30;
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = timeLeft;
+  timerEl.classList.remove('urgent');
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    timerEl.textContent = timeLeft;
+    if (timeLeft <= 10) timerEl.classList.add('urgent');
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) {
+        timeUp();
+      }
+    }
+  }, 1000);
+}
+
+function timeUp() {
+  answered = true;
+  const grid = document.getElementById('options-grid');
+  grid.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+  showFeedback(false, '⏰ หมดเวลา! ข้ามข้อนี้ไป');
+  wrongCount++;
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+// ── Audio Engine ───────────────────────────────────────────
+const AC = new (window.AudioContext || window.webkitAudioContext)();
+
+function playCorrect() {
+  [[523,0],[659,0.12],[784,0.24],[1047,0.38]].forEach(([freq,t]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type = 'sine'; o.frequency.setValueAtTime(freq, AC.currentTime+t);
+    g.gain.setValueAtTime(0, AC.currentTime+t);
+    g.gain.linearRampToValueAtTime(0.22, AC.currentTime+t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+t+0.35);
+    o.start(AC.currentTime+t); o.stop(AC.currentTime+t+0.38);
+  });
+}
+
+function playWrong() {
+  [[300,0],[220,0.1],[160,0.22]].forEach(([freq,t]) => {
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(freq, AC.currentTime+t);
+    g.gain.setValueAtTime(0, AC.currentTime+t);
+    g.gain.linearRampToValueAtTime(0.18, AC.currentTime+t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+t+0.28);
+    o.start(AC.currentTime+t); o.stop(AC.currentTime+t+0.3);
+  });
+}
+
+// ── Particle Burst ─────────────────────────────────────────
+function burst(x, y, isCorrect) {
+  const canvas = document.getElementById('fx-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  canvas.style.display = 'block';
+  const colors = isCorrect
+    ? ['#00ff88','#00d4ff','#ffe000','#ff88cc','#ffffff','#aaffaa']
+    : ['#ff4444','#ff8800','#ffcc00','#ff0088','#ff6666'];
+  const particles = Array.from({length: isCorrect ? 60 : 30}, () => ({
+    x, y,
+    vx: (Math.random()-0.5)*(isCorrect?15:10),
+    vy: (Math.random()-1.5)*(isCorrect?13:9),
+    r: Math.random()*(isCorrect?8:5)+3,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    alpha: 1,
+    shape: Math.random()>0.5?'circle':'star'
+  }));
+  let frame;
+  function draw() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive = false;
+    particles.forEach(p => {
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.45; p.vx*=0.97; p.alpha-=0.022;
+      if (p.alpha>0) {
+        alive=true;
+        ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color;
+        ctx.shadowColor=p.color; ctx.shadowBlur=10;
+        if (p.shape==='star') {
+          ctx.beginPath();
+          for(let i=0;i<5;i++){
+            const a=(i*4*Math.PI)/5-Math.PI/2, b=a+(2*Math.PI)/5;
+            ctx.lineTo(p.x+p.r*Math.cos(a),p.y+p.r*Math.sin(a));
+            ctx.lineTo(p.x+(p.r/2)*Math.cos(b),p.y+(p.r/2)*Math.sin(b));
+          }
+          ctx.closePath(); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+        }
+      }
+    });
+    ctx.globalAlpha=1; ctx.shadowBlur=0;
+    if (alive) frame=requestAnimationFrame(draw);
+    else { canvas.style.display='none'; cancelAnimationFrame(frame); }
+  }
+  draw();
+}
+
+// ── Screen Shake ───────────────────────────────────────────
+function shakeScreen() {
+  const el = document.getElementById('quiz-screen');
+  el.classList.add('shake');
+  setTimeout(()=>el.classList.remove('shake'), 500);
+}
+
+// ── Flash Overlay ──────────────────────────────────────────
+function flashScreen(isCorrect) {
+  const el = document.getElementById('flash-overlay');
+  el.style.background = isCorrect
+    ? 'radial-gradient(ellipse at center,rgba(0,255,120,0.2) 0%,transparent 70%)'
+    : 'radial-gradient(ellipse at center,rgba(255,50,50,0.2) 0%,transparent 70%)';
+  el.style.opacity = '1';
+  setTimeout(()=>{ el.style.opacity='0'; }, 380);
+}
+
+// ── Answer Handler ─────────────────────────────────────────
+function selectAnswer(selected, correct, exp, btn) {
+  if (answered) return;
+  answered = true;
+  clearInterval(timerInterval);
+  AC.resume();
+
+  const grid = document.getElementById('options-grid');
+  const btns = grid.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[correct].classList.add('correct');
+
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top  + rect.height/2;
+
+  if (selected === correct) {
+    score += 1; correctCount++;
+    btn.classList.add('correct', 'pop-correct');
+    playCorrect();
+    flashScreen(true);
+    burst(cx, cy, true);
+    showFeedback(true, '✅ ถูกต้อง! ' + exp);
+  } else {
+    btn.classList.add('wrong', 'pop-wrong');
+    wrongCount++;
+    playWrong();
+    flashScreen(false);
+    shakeScreen();
+    burst(cx, cy, false);
+    showFeedback(false, '❌ ไม่ถูกต้อง ' + exp);
+  }
+
+  document.getElementById('score-live').textContent = score;
+  document.getElementById('btn-next').style.display = 'block';
+}
+
+function showFeedback(isCorrect, text) {
+  const box = document.getElementById('feedback-box');
+  box.className = 'feedback-box ' + (isCorrect ? 'correct-fb' : 'wrong-fb');
+  document.getElementById('feedback-title').textContent = isCorrect ? '🎉 ยอดเยี่ยม!' : '💡 คำอธิบาย';
+  document.getElementById('feedback-text').textContent = text;
+  box.style.display = 'block';
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResult();
+  } else {
+    showQuestion();
+  }
+}
+
+function showResult() {
+  clearInterval(timerInterval);
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+
+  document.getElementById('result-score').textContent = pct + '%';
+  document.getElementById('result-score-label').textContent = `${score} / ${total} คะแนน`;
+  document.getElementById('m-correct').textContent = correctCount;
+  document.getElementById('m-wrong').textContent = wrongCount;
+  document.getElementById('m-total').textContent = total;
+
+  let grade, icon, title;
+  if (pct >= 80) { grade='A'; icon='🏆'; title='ยอดเยี่ยม!'; }
+  else if (pct >= 60) { grade='B'; icon='👏'; title='ดีมาก!'; }
+  else if (pct >= 40) { grade='C'; icon='📚'; title='พอใช้'; }
+  else { grade='D'; icon='💪'; title='ต้องทบทวนเพิ่มเติม'; }
+
+  document.getElementById('result-icon').textContent = icon;
+  document.getElementById('result-title').textContent = title;
+  const gb = document.getElementById('grade-badge');
+  gb.textContent = 'เกรด ' + grade;
+  gb.className = 'grade-badge grade-' + grade;
+
+  document.getElementById('progress-fill').style.width = '100%';
+}
+
+function retryQuiz() {
+  document.getElementById('result-screen').style.display = 'none';
+  startQuiz();
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('home-screen').style.display = 'block';
+}
+
+// Hide loading
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+  }, 800);
+});
+</script>
+</body>
+</html>
